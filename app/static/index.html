@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KépMűhely</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="fejlec">
+      <div>
+        <h1>KépMűhely</h1>
+        <p class="alcim">Feltöltés → WebP-feldolgozás → letöltés. Egy folyamat, tartós tárolással.</p>
+      </div>
+      <a class="apilink" href="/api/v1/meta">API</a>
+    </header>
+
+    <main>
+      <section class="panel">
+        <h2>Új kép feltöltése</h2>
+        <form id="feltoltes-urlap" class="urlap">
+          <label class="fajlvalaszto">
+            <span id="fajlnev">Válassz JPEG, PNG vagy WebP képet…</span>
+            <input id="fajl" name="file" type="file" accept="image/jpeg,image/png,image/webp" required />
+          </label>
+          <label class="elobeallitas">
+            <span>Előbeállítás</span>
+            <select id="preset" name="preset"></select>
+          </label>
+          <button id="feltoltes-gomb" type="submit">Feltöltés</button>
+        </form>
+        <p class="korlat" id="korlat"></p>
+        <p id="uzenet" class="uzenet" role="status" hidden></p>
+      </section>
+
+      <section class="panel">
+        <div class="lista-fejlec">
+          <h2>Feltöltött képek</h2>
+          <span id="osszesites" class="osszesites"></span>
+        </div>
+        <div id="munkak" class="munkak">
+          <p class="ures">Még nincs feltöltött kép.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>KépMűhely 1.0.0 – egyéni DevOps projektmunka</span>
+      <span><a href="/api/v1/stats">statisztika</a> · <a href="/metrics">metrikák</a></span>
+    </footer>
+  </body>
+</html>

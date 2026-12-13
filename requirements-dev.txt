@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Fejlesztői és CI-eszközök. A CI telepíti, a futtatási image nem tartalmazza.
+ruff==0.17.7

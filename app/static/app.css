@@ -1,0 +1,272 @@
+:root {
+  color-scheme: light dark;
+  --hatter: #f5f6f8;
+  --panel: #ffffff;
+  --szoveg: #1d2433;
+  --halvany: #5d6b82;
+  --vonal: #dfe4ec;
+  --kiemeles: #2f6feb;
+  --zold: #1d7a4d;
+  --sarga: #9a6b00;
+  --piros: #b42318;
+  --arnyek: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 10%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hatter: #10151f;
+    --panel: #171e2b;
+    --szoveg: #e7edf7;
+    --halvany: #9aa8bd;
+    --vonal: #2a3446;
+    --kiemeles: #7aa7ff;
+    --zold: #58d39b;
+    --sarga: #f0c05a;
+    --piros: #ff8a80;
+    --arnyek: none;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 920px;
+  padding: 24px 20px 48px;
+  background: var(--hatter);
+  color: var(--szoveg);
+  font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+.fejlec {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.alcim {
+  margin: 4px 0 0;
+  color: var(--halvany);
+}
+
+.apilink {
+  color: var(--kiemeles);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.panel {
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--vonal);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--arnyek);
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.urlap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.fajlvalaszto {
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px dashed var(--vonal);
+  border-radius: 8px;
+  color: var(--halvany);
+  cursor: pointer;
+}
+
+.fajlvalaszto input {
+  display: none;
+}
+
+.elobeallitas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--halvany);
+}
+
+select,
+button {
+  font: inherit;
+  border-radius: 8px;
+}
+
+select {
+  padding: 8px 10px;
+  border: 1px solid var(--vonal);
+  background: var(--panel);
+  color: var(--szoveg);
+}
+
+button {
+  padding: 10px 18px;
+  border: 0;
+  background: var(--kiemeles);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.korlat,
+.osszesites,
+.ures {
+  margin: 10px 0 0;
+  color: var(--halvany);
+  font-size: 13px;
+}
+
+.uzenet {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.uzenet.hiba {
+  background: color-mix(in srgb, var(--piros) 14%, transparent);
+  color: var(--piros);
+}
+
+.uzenet.siker {
+  background: color-mix(in srgb, var(--zold) 14%, transparent);
+  color: var(--zold);
+}
+
+.lista-fejlec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.munkak {
+  display: grid;
+  gap: 10px;
+}
+
+.munka {
+  padding: 12px 14px;
+  border: 1px solid var(--vonal);
+  border-radius: 10px;
+}
+
+.munka-fej {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.munka-nev {
+  flex: 1 1 200px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.allapot {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.allapot.queued,
+.allapot.processing {
+  background: color-mix(in srgb, var(--sarga) 18%, transparent);
+  color: var(--sarga);
+}
+
+.allapot.ready {
+  background: color-mix(in srgb, var(--zold) 16%, transparent);
+  color: var(--zold);
+}
+
+.allapot.failed {
+  background: color-mix(in srgb, var(--piros) 16%, transparent);
+  color: var(--piros);
+}
+
+.munka-meta {
+  margin: 6px 0 0;
+  color: var(--halvany);
+  font-size: 13px;
+}
+
+.munka-hiba {
+  margin: 8px 0 0;
+  color: var(--piros);
+  font-size: 13px;
+}
+
+.munka-linkek {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.munka-linkek a {
+  color: var(--kiemeles);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.munka-muveletek {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.munka-muveletek button {
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--vonal);
+  color: var(--szoveg);
+  font-size: 13px;
+}
+
+.munka-muveletek button.veszely {
+  color: var(--piros);
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  color: var(--halvany);
+  font-size: 13px;
+}
+
+footer a {
+  color: inherit;
+}

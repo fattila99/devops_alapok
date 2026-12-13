@@ -1,0 +1,55 @@
+# Futtatási adatok és generált melléktermékek
+data/
+.lab/
+.testtmp/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.webp
+*.jpg
+*.jpeg
+*.png
+!load/fixtures/*.png
+!app/static/*.svg
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Titkok és helyi beállítások (soha nem commitoljuk)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+proxy/certs/
+secrets/
+.local/
+
+# Kubernetes / OpenTofu / Ansible helyi állapot
+kubeconfig
+infra/.terraform/
+infra/.terraform.tfstate.lock.info
+infra/*.tfstate
+infra/*.tfstate.*
+infra/plan.bin
+*.retry
+ansible/vault-password*
+
+# Generált jelentések (a bizonyitek/ JSON-okat szándékosan verziózzuk)
+reports/
+bizonyitek/*.log
+coverage.xml
+htmlcov/
+
+# Szerkesztők, rendszer
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp

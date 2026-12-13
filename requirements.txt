@@ -1,0 +1,3 @@
+# Futásidejű függőségek, rögzített verzióval.
+Pillow==13.0.0
+prometheus-client==0.26.0

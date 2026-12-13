@@ -1,0 +1,56 @@
+groups:
+  - name: kepmuhely
+    rules:
+      - alert: KepmuhelyApiDown
+        expr: up{job="kepmuhely-api"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "A KépMűhely API nem válaszol"
+          description: "A Prometheus több mint 30 s óta nem tudja scrape-elni az API-t."
+
+      - alert: KepmuhelyHighErrorRate
+        expr: |
+          (
+            sum(rate(kepmuhely_http_requests_total{status=~"5.."}[2m]))
+            /
+            clamp_min(sum(rate(kepmuhely_http_requests_total[2m])), 0.001)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Megemelkedett 5xx arány (>5%)"
+          description: "A hibás válaszok aránya 2 percre visszamenőleg 5% felett van."
+
+      - alert: KepmuhelyQueueBacklog
+        expr: sum(kepmuhely_jobs{state="queued"}) > 20
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Feldolgozási sor feltorlódott"
+          description: "Több mint 20 feladat vár feldolgozásra 2 percnél tovább."
+
+      - alert: KepmuhelyProcessingSlow
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(kepmuhely_processing_seconds_bucket[5m]))
+          ) > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "A képfeldolgozás lassú (p95 > 5 s)"
+          description: "A feldolgozási idő p95 értéke 5 másodperc felett van."
+
+      - alert: KepmuhelyStorageNearQuota
+        expr: kepmuhely_storage_usage_ratio > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "A tárolási kvóta 90%-a betelt"
+          description: "Töröld a felesleges feladatokat, vagy növeld a KEPMUHELY_MAX_STORAGE_BYTES értéket."

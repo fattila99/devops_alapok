@@ -1,0 +1,15 @@
+# Prometheus scrape: a KépMűhely API saját /metrics végpontja.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+  external_labels:
+    environment: local
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: kepmuhely-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8080"]

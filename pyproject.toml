@@ -1,0 +1,16 @@
+[project]
+name = "kepmuhely"
+version = "1.0.0"
+description = "Képfeltöltés, WebP-feldolgozás és letöltés – egyéni DevOps projektmunka"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+extend-exclude = [".lab", ".testtmp", "reports", "bizonyitek", "infra/.terraform"]
+
+[tool.ruff.lint]
+# Szűk szabálykészlet: a valós hibákat fogja meg (nem definiált név, használatlan
+# import, szintaktikai hiba), a formázást nem kényszeríti.
+select = ["F", "E9"]
