@@ -1,0 +1,69 @@
+# GitOps: a kívánt állapot a Gitben van (values fájlok + chart), az Argo CD
+# szinkronizálja. A staging automatikusan követi a main ágat; a production-like
+# kézi jóváhagyással szinkronizál (nincs automated syncPolicy).
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kepmuhely
+  namespace: argocd
+spec:
+  description: KépMűhely – egyéni DevOps projekt
+  sourceRepos:
+    - https://github.com/fattila99/devops_alapok.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: staging
+    - server: https://kubernetes.default.svc
+      namespace: production-like
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kepmuhely-staging
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: kepmuhely
+  source:
+    repoURL: https://github.com/fattila99/devops_alapok.git
+    targetRevision: main
+    path: deploy/helm/kepmuhely
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-staging.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: staging
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kepmuhely-production-like
+  namespace: argocd
+spec:
+  project: kepmuhely
+  source:
+    repoURL: https://github.com/fattila99/devops_alapok.git
+    targetRevision: main
+    path: deploy/helm/kepmuhely
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-production-like.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: production-like
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

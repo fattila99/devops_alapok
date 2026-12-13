@@ -1,0 +1,26 @@
+# Éleshez közeli környezet: szigorúbb limitek, Ingressen keresztüli elérés.
+# A kind klaszterben nincs Ingress-vezérlő, ezért ez a környezet rendering
+# szinten és egy valódi klaszterben ellenőrizhető (a helyi demó a staging).
+image:
+  tag: v1.0.0
+
+ingress:
+  enabled: true
+  className: nginx
+  host: kepmuhely.local
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 4m
+
+config:
+  maxUploadBytes: 4194304
+  maxPixels: 24000000
+  logLevel: info
+  processingDelayMs: 0
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 192Mi
+  limits:
+    cpu: "1"
+    memory: 768Mi

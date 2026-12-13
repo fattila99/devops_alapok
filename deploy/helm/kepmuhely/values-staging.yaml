@@ -1,0 +1,14 @@
+# Staging környezet: kind klaszterben NodePorton érhető el, rövid feldolgozási
+# késleltetéssel, hogy a helyreállítási gyakorlat (pod törlés) reprodukálható legyen.
+image:
+  tag: v1.0.0
+
+service:
+  type: NodePort
+  nodePort: 30080
+
+config:
+  processingDelayMs: 1500
+
+persistence:
+  size: 1Gi

@@ -1,0 +1,8 @@
+---
+# Ansible Lint: a jegyzetben használt konvenciók (teljes modulnevek, névvel
+# ellátott taskok, idempotens modulok). A profil a production-höz közelít.
+profile: moderate
+
+exclude_paths:
+  - .github/
+  - infra/

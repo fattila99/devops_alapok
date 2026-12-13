@@ -1,0 +1,12 @@
+# Trivy kivételek – minden bejegyzéshez indoklás tartozik.
+#
+# CVE-2025-47273 – setuptools Path Traversal (javított verzió: 78.1.1).
+# A base image (python:3.12-slim-bookworm) build-történetéből a Trivy a régi
+# setuptools-t is látja, miközben a Dockerfile a telepítés előtt
+# `pip install --upgrade "setuptools>=78.1.1"`-et futtat, így a futó image-ben
+# már a javított verzió van. A kivétel a build-történetből származó hamis
+# pozitívot kezeli, nem a futó rendszer sebezhetőségét takarja el.
+#
+# Ellenőrzés:
+#   docker run --rm --entrypoint python kepmuhely:local -c "import setuptools; print(setuptools.__version__)"
+CVE-2025-47273

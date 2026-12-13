@@ -1,0 +1,85 @@
+# KépMűhely Helm values – alapértelmezett, egygépes méretezés.
+#
+# A tartós állapot egy ReadWriteOnce köteten élő SQLite + blobkönyvtár, ezért a
+# szolgáltatás egy replikával fut; a horizontális skálázáshoz külső adatbázis és
+# objektumtár kellene (lásd docs/architektura.md).
+image:
+  repository: ghcr.io/fattila99/devops_alapok
+  tag: v1.0.0
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# A folyamat leállítása előtti türelmi idő: a szolgáltatásnak legyen ideje
+# befejezni az éppen feldolgozott feladatot (a feldolgozás a háttérszálon fut).
+terminationGracePeriodSeconds: 30
+
+service:
+  type: ClusterIP
+  port: 80
+  # NodePort például kind klaszterben (a values-staging.yaml állítja be).
+  nodePort: null
+
+persistence:
+  enabled: true
+  accessMode: ReadWriteOnce
+  size: 2Gi
+  storageClass: ""
+
+# Nem érzékeny beállítások; a ConfigMap-ba és környezeti változóba kerülnek.
+config:
+  maxUploadBytes: 8388608
+  maxPixels: 40000000
+  maxStorageBytes: 536870912
+  pollSeconds: 0.5
+  logLevel: info
+  processingDelayMs: 0
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+probes:
+  startup:
+    periodSeconds: 2
+    failureThreshold: 30
+  readiness:
+    periodSeconds: 5
+    failureThreshold: 3
+  liveness:
+    periodSeconds: 15
+    failureThreshold: 3
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# A gyökérfájlrendszer írásvédett, ezért a /tmp tmpfs.
+tmpfs:
+  sizeLimit: 64Mi
+
+ingress:
+  enabled: false
+  className: nginx
+  host: kepmuhely.local
+  annotations: {}
+  tls: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

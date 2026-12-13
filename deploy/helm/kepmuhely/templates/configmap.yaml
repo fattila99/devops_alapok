@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kepmuhely.fullname" . }}
+  labels:
+    {{- include "kepmuhely.labels" . | nindent 4 }}
+data:
+  HOST: "0.0.0.0"
+  PORT: "8080"
+  KEPMUHELY_DATA_DIR: /data
+  KEPMUHELY_MAX_UPLOAD_BYTES: {{ .Values.config.maxUploadBytes | int64 | quote }}
+  KEPMUHELY_MAX_PIXELS: {{ .Values.config.maxPixels | int64 | quote }}
+  KEPMUHELY_MAX_STORAGE_BYTES: {{ .Values.config.maxStorageBytes | int64 | quote }}
+  KEPMUHELY_POLL_SECONDS: {{ .Values.config.pollSeconds | float64 | quote }}
+  KEPMUHELY_LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  KEPMUHELY_PROCESSING_DELAY_MS: {{ .Values.config.processingDelayMs | int64 | quote }}
+  KEPMUHELY_VERSION: {{ .Chart.AppVersion | quote }}
+  KEPMUHELY_REVISION: {{ .Values.image.tag | quote }}

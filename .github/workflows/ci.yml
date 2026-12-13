@@ -1,0 +1,251 @@
+name: ci
+
+# Folyamatos integráció: minden pull request és a main ág minden pusha.
+# A cél nem a "zöld pipa", hanem hogy a kiadás előtt a rendszer viselkedése
+# bizonyítékokkal legyen igazolva. Négy ellenőrző terület:
+#   1. tesztek + lint + helyi E2E + helyreállítás
+#   2. image, sebezhetőségi vizsgálat, SBOM
+#   3. Compose stack + megfigyelhetőség + k6 terhelés
+#   4. kind + Helm telepítés, verzióváltás, rollback, OpenTofu, Ansible
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  IMAGE: kepmuhely:ci
+
+jobs:
+  quality:
+    name: Teszt, lint és helyi folyamatok
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Lint
+        run: python -m ruff check .
+      - name: Tesztek
+        run: python -m unittest discover -s tests -t . -v
+      - name: Végponttól végpontig ellenőrzés
+        run: python scripts/e2e.py --start-server --report reports/local-e2e.json
+      - name: Helyreállítási forgatókönyvek
+        run: python scripts/incident.py --mode local --report reports/incident-report.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: quality-evidence
+          path: reports/
+          retention-days: 7
+          if-no-files-found: warn
+
+  security:
+    name: Image, sebezhetőség és SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Image építése
+        run: docker build --build-arg BUILD_VERSION=ci --build-arg BUILD_REVISION="${GITHUB_SHA}" -t "${IMAGE}" .
+      - name: Sebezhetőségi vizsgálat (HIGH/CRITICAL -> hiba)
+        run: |
+          mkdir -p reports
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/work" -w /work \
+            aquasec/trivy:0.77.0 image \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+            --ignorefile /work/.trivyignore "${IMAGE}"
+      - name: Repository-vizsgálat (függőség, titok, IaC)
+        run: |
+          docker run --rm \
+            -v "$PWD:/work" -w /work \
+            aquasec/trivy:0.77.0 fs \
+            --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 \
+            --ignorefile /work/.trivyignore .
+      - name: SBOM (CycloneDX)
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD/reports:/reports" \
+            aquasec/trivy:0.77.0 image \
+            --format cyclonedx --output /reports/sbom.cdx.json "${IMAGE}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: security-sbom
+          path: reports/
+          retention-days: 7
+          if-no-files-found: warn
+
+  integration:
+    name: Compose, megfigyelhetőség és terhelés
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - name: Stack indítása
+        run: docker compose up -d --build --wait
+      - name: Füstpróba
+        run: bash scripts/smoke.sh
+      - name: Végponttól végpontig ellenőrzés
+        run: python scripts/e2e.py --base-url http://127.0.0.1:8080 --report reports/compose-e2e.json
+      - name: Megfigyelhetőségi réteg
+        run: |
+          docker compose --profile obs up -d --wait
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:9090/-/ready > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS 'http://127.0.0.1:9090/api/v1/query?query=up%7Bjob%3D%22kepmuhely-api%22%7D' | grep -q '"1"'
+          curl -fsS http://127.0.0.1:3000/api/health | grep -q '"database": "ok"'
+      - name: Terhelési füstprofil (k6)
+        run: K6_DURATION=10s K6_RATE=2 docker compose --profile load run --rm k6
+      - name: Diagnosztika mentése
+        if: always()
+        run: |
+          mkdir -p reports
+          docker compose --profile obs --profile load ps > reports/compose-ps.txt || true
+          docker compose --profile obs --profile load logs --no-color > reports/compose.log || true
+      - name: Stack leállítása
+        if: always()
+        run: docker compose --profile obs --profile load down -v
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: integration-evidence
+          path: reports/
+          retention-days: 7
+          if-no-files-found: warn
+
+  kubernetes:
+    name: Kubernetes, OpenTofu és Ansible
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - uses: helm/kind-action@v1.15.2
+        with:
+          cluster_name: kepmuhely
+          wait: 120s
+      - uses: azure/setup-helm@v5
+        with:
+          version: v3.16.3
+      - name: Image építése és betöltése a klaszterbe
+        run: |
+          docker build -t "${IMAGE}" .
+          kind load docker-image "${IMAGE}" --name kepmuhely
+      - name: Chart lint és render
+        run: |
+          mkdir -p reports
+          helm lint deploy/helm/kepmuhely -f deploy/helm/kepmuhely/values-staging.yaml
+          helm template kepmuhely deploy/helm/kepmuhely -f deploy/helm/kepmuhely/values-staging.yaml > reports/rendered-staging.yaml
+          helm template kepmuhely deploy/helm/kepmuhely -f deploy/helm/kepmuhely/values-production-like.yaml > reports/rendered-production-like.yaml
+      - name: Kubernetes séma-ellenőrzés
+        run: |
+          docker run --rm -v "$PWD/reports:/reports" ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary /reports/rendered-staging.yaml /reports/rendered-production-like.yaml
+      - name: Telepítés, E2E, verzióváltás és rollback
+        run: |
+          set -euo pipefail
+          port_forward() {
+            pkill -f "kubectl -n staging port-forward" > /dev/null 2>&1 || true
+            kubectl -n staging port-forward svc/kepmuhely 18080:80 > /dev/null 2>&1 &
+            for i in $(seq 1 40); do
+              if curl -fsS http://127.0.0.1:18080/healthz > /dev/null 2>&1; then
+                return 0
+              fi
+              sleep 1
+            done
+            echo "A port-forward nem indult el" >&2
+            return 1
+          }
+          helm upgrade --install kepmuhely deploy/helm/kepmuhely \
+            -n staging --create-namespace \
+            -f deploy/helm/kepmuhely/values-staging.yaml \
+            --set image.repository=kepmuhely --set image.tag=ci \
+            --wait --timeout 4m
+          kubectl -n staging rollout status deployment/kepmuhely --timeout=180s
+          port_forward
+          python scripts/e2e.py --base-url http://127.0.0.1:18080 --report reports/kubernetes-e2e.json
+          BEFORE=$(curl -fsS http://127.0.0.1:18080/api/v1/meta | python -c "import sys,json;print(json.load(sys.stdin)['limits']['max_upload_bytes'])")
+          test "$BEFORE" = "8388608"
+          helm upgrade kepmuhely deploy/helm/kepmuhely -n staging \
+            -f deploy/helm/kepmuhely/values-staging.yaml \
+            --set image.repository=kepmuhely --set image.tag=ci \
+            --set config.maxUploadBytes=1048576 --wait --timeout 3m
+          kubectl -n staging rollout status deployment/kepmuhely --timeout=180s
+          port_forward
+          AFTER=$(curl -fsS http://127.0.0.1:18080/api/v1/meta | python -c "import sys,json;print(json.load(sys.stdin)['limits']['max_upload_bytes'])")
+          test "$AFTER" = "1048576"
+          helm rollback kepmuhely -n staging --wait --timeout 3m
+          kubectl -n staging rollout status deployment/kepmuhely --timeout=180s
+          port_forward
+          ROLLED_BACK=$(curl -fsS http://127.0.0.1:18080/api/v1/meta | python -c "import sys,json;print(json.load(sys.stdin)['limits']['max_upload_bytes'])")
+          test "$ROLLED_BACK" = "8388608"
+          BASE_URL=http://127.0.0.1:18080 bash scripts/smoke.sh
+          helm history kepmuhely -n staging > reports/helm-history.txt
+      - name: OpenTofu statikus ellenőrzés
+        uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: 1.13.9
+      - run: |
+          cd infra
+          tofu fmt -check -recursive
+          tofu init -backend=false -input=false
+          tofu validate
+      - name: Ansible lint és syntax check
+        run: |
+          python -m pip install ansible-core ansible-lint
+          ansible-galaxy collection install -r ansible/requirements.yml
+          ansible-lint ansible/
+          ansible-playbook --syntax-check -i ansible/inventory.example.ini ansible/site.yml
+      - name: Diagnosztika és klaszter törlése
+        if: always()
+        run: |
+          pkill -f "kubectl -n staging port-forward" > /dev/null 2>&1 || true
+          kubectl -n staging get pods -o wide > reports/kubernetes-pods.txt 2>/dev/null || true
+          kubectl -n staging get events --sort-by=.lastTimestamp > reports/kubernetes-events.txt 2>/dev/null || true
+          kind delete cluster --name kepmuhely || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: kubernetes-evidence
+          path: reports/
+          retention-days: 7
+          if-no-files-found: warn

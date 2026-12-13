@@ -1,0 +1,69 @@
+---
+# KépMűhely telepítése egy Linux hosztra: Docker, a repository kívánt
+# állapotának kiklopolása, a környezet leírása és a Compose stack elindítása.
+#
+# A play idempotens: a csomagok, a konfiguráció és a Compose állapot is a kívánt
+# állapotra konvergál. Helyi ellenőrzés (Docker nélkül):
+#   ansible-playbook --syntax-check -i ansible/inventory.example.ini ansible/site.yml
+- name: KépMűhely stack telepítése
+  hosts: kepmuhely
+  become: true
+  gather_facts: true
+
+  vars:
+    kepmuhely_repo: "https://github.com/fattila99/devops_alapok.git"
+    kepmuhely_dir: /opt/kepmuhely
+    kepmuhely_port: 8080
+    kepmuhely_max_upload_bytes: 8388608
+
+  tasks:
+    - name: Docker csomagok telepítése
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Docker szolgáltatás indítása
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Repository kívánt állapotának kiklopolása
+      ansible.builtin.git:
+        repo: "{{ kepmuhely_repo }}"
+        dest: "{{ kepmuhely_dir }}"
+        version: main
+        update: true
+
+    - name: Környezeti fájl írása a Compose stackhez
+      ansible.builtin.copy:
+        dest: "{{ kepmuhely_dir }}/.env"
+        mode: "0644"
+        content: |
+          KEPMUHELY_PORT={{ kepmuhely_port }}
+          KEPMUHELY_MAX_UPLOAD_BYTES={{ kepmuhely_max_upload_bytes }}
+          KEPMUHELY_LOG_LEVEL=info
+          KEPMUHELY_VERSION={{ kepmuhely_version | default('1.0.0') }}
+          KEPMUHELY_REVISION={{ kepmuhely_revision | default('ansible') }}
+
+    - name: Compose stack a kívánt állapotban
+      community.docker.docker_compose_v2:
+        project_src: "{{ kepmuhely_dir }}"
+        files:
+          - compose.yaml
+        state: present
+        build: true
+        remove_orphans: true
+
+    - name: Életjel ellenőrzése
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ kepmuhely_port }}/healthz"
+        status_code: 200
+      retries: 10
+      delay: 2
+      register: kepmuhely_health
+      until: kepmuhely_health.status == 200
