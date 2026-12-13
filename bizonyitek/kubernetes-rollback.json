@@ -1,0 +1,11 @@
+{
+    "generated_at":  "2026-12-13T12:18:49Z",
+    "release":  "kepmuhely",
+    "namespace":  "staging",
+    "check":  "verzióváltás és rollback",
+    "before_max_upload_bytes":  8388608,
+    "after_upgrade_max_upload_bytes":  1048576,
+    "after_rollback_max_upload_bytes":  8388608,
+    "smoke_exit":  0,
+    "status":  "pass"
+}

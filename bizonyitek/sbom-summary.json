@@ -1,0 +1,10 @@
+{
+  "format": "CycloneDX",
+  "specVersion": "1.7",
+  "components": 140,
+  "by_type": {
+    "library": 139,
+    "operating-system": 1
+  },
+  "source_image": "kepmuhely:local"
+}

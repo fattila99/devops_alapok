@@ -1,0 +1,2 @@
+NAME     	NAMESPACE	REVISION	UPDATED                              	STATUS  	CHART          	APP VERSION
+kepmuhely	staging  	6       	2026-12-13 13:22:53.1438578 +0100 CET	deployed	kepmuhely-1.0.0	1.0.0      

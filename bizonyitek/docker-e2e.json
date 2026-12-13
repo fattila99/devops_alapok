@@ -1,0 +1,108 @@
+{
+  "generated_at": "2026-12-13T12:28:15+00:00",
+  "base_url": "http://127.0.0.1:8080",
+  "duration_seconds": 0.89,
+  "summary": {
+    "passed": 16,
+    "failed": 0,
+    "total": 16
+  },
+  "checks": [
+    {
+      "name": "életjel: /healthz",
+      "status": "pass",
+      "detail": "",
+      "duration_ms": 32.1
+    },
+    {
+      "name": "készenlét: /readyz",
+      "status": "pass",
+      "detail": "",
+      "duration_ms": 5.5
+    },
+    {
+      "name": "meta és limitek",
+      "status": "pass",
+      "detail": "2 előbeállítás",
+      "duration_ms": 1.9
+    },
+    {
+      "name": "webes felület",
+      "status": "pass",
+      "detail": "",
+      "duration_ms": 1.8
+    },
+    {
+      "name": "kép feltöltése (202)",
+      "status": "pass",
+      "detail": "f86668aeff5a4057876e5e8b24c53065",
+      "duration_ms": 48.5
+    },
+    {
+      "name": "feldolgozás ready állapotig",
+      "status": "pass",
+      "detail": "240×180, származékok készen",
+      "duration_ms": 205.3
+    },
+    {
+      "name": "származékok és eredeti letöltése",
+      "status": "pass",
+      "detail": "4 fájl letölthető, a WebP-ek érvényesek",
+      "duration_ms": 29.5
+    },
+    {
+      "name": "deduplikáció (200)",
+      "status": "pass",
+      "detail": "200 + ugyanaz az id",
+      "duration_ms": 3.0
+    },
+    {
+      "name": "elutasítás: nem kép (415)",
+      "status": "pass",
+      "detail": "415 unsupported_image",
+      "duration_ms": 22.8
+    },
+    {
+      "name": "elutasítás: típuseltérés (415)",
+      "status": "pass",
+      "detail": "415 content_type_mismatch",
+      "duration_ms": 2.8
+    },
+    {
+      "name": "elutasítás: üres feltöltés (400)",
+      "status": "pass",
+      "detail": "400 empty_upload",
+      "duration_ms": 12.1
+    },
+    {
+      "name": "hibaágak után újra működik",
+      "status": "pass",
+      "detail": "a rendszer a hibaágak után is működik",
+      "duration_ms": 440.4
+    },
+    {
+      "name": "ismeretlen feladat (404)",
+      "status": "pass",
+      "detail": "",
+      "duration_ms": 2.3
+    },
+    {
+      "name": "lista és állapotszűrés",
+      "status": "pass",
+      "detail": "lista és állapotszűrés",
+      "duration_ms": 39.3
+    },
+    {
+      "name": "statisztika és metrikák",
+      "status": "pass",
+      "detail": "120 feladat, metrikák elérhetők",
+      "duration_ms": 8.4
+    },
+    {
+      "name": "törlés (204 → 404)",
+      "status": "pass",
+      "detail": "204, majd 404",
+      "duration_ms": 11.9
+    }
+  ]
+}

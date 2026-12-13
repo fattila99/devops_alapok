@@ -1,0 +1,5 @@
+NAME                     IMAGE                    STATUS
+kepmuhely-api-1          kepmuhely:local          Up 13 seconds (healthy)
+kepmuhely-grafana-1      grafana/grafana:12.1.0   Up 19 minutes (healthy)
+kepmuhely-prometheus-1   prom/prometheus:v3.5.0   Up 19 minutes (healthy)
+kepmuhely-proxy-1        nginx:1.27-alpine        Up 18 minutes (healthy)

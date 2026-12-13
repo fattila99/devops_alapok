@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-12-13T12:23:21+00:00",
+  "mode": "k8s",
+  "duration_seconds": 22.26,
+  "summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1
+  },
+  "scenarios": [
+    {
+      "name": "kubernetes pod újraindítás feldolgozás közben",
+      "status": "pass",
+      "job_id": "5afe5779e4ec4b03aa2b3e4bf18fc973",
+      "attempts": 1,
+      "outage_seconds": 21.23,
+      "failed_jobs": 0,
+      "timeline": [
+        {
+          "at": "2026-12-13T12:22:59+00:00",
+          "event": "feltoltes_202",
+          "job_id": "5afe5779e4ec4b03aa2b3e4bf18fc973"
+        },
+        {
+          "at": "2026-12-13T12:23:00+00:00",
+          "event": "feldolgozas_kozben",
+          "attempts": 1,
+          "delay_ms": 8000
+        },
+        {
+          "at": "2026-12-13T12:23:00+00:00",
+          "event": "pod_torles_inditva"
+        },
+        {
+          "at": "2026-12-13T12:23:21+00:00",
+          "event": "ready",
+          "attempts": 1,
+          "outage_s": 21.23
+        }
+      ]
+    }
+  ]
+}

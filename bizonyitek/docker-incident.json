@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-13T12:28:27+00:00",
+  "mode": "docker",
+  "duration_seconds": 3.98,
+  "summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1
+  },
+  "scenarios": [
+    {
+      "name": "docker újraindítás (összeomlás után)",
+      "status": "pass",
+      "job_id": "dbfb690b4a774391a215f1b7df66c722",
+      "attempts": 2,
+      "timeline": [
+        {
+          "at": "2026-12-13T12:28:24+00:00",
+          "event": "feltoltes_202",
+          "job_id": "dbfb690b4a774391a215f1b7df66c722"
+        },
+        {
+          "at": "2026-12-13T12:28:24+00:00",
+          "event": "feldolgozas_kozben",
+          "attempts": 1,
+          "delay_ms": 2500
+        },
+        {
+          "at": "2026-12-13T12:28:24+00:00",
+          "event": "alkalmazas_folyamat_sigkill"
+        }
+      ]
+    }
+  ]
+}

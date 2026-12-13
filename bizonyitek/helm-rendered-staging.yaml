@@ -1,0 +1,162 @@
+---
+# Source: kepmuhely/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kepmuhely
+  labels:
+    app.kubernetes.io/name: kepmuhely
+    app.kubernetes.io/instance: kepmuhely
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/version: "1.0.0"
+    helm.sh/chart: kepmuhely-1.0.0
+data:
+  HOST: "0.0.0.0"
+  PORT: "8080"
+  KEPMUHELY_DATA_DIR: /data
+  KEPMUHELY_MAX_UPLOAD_BYTES: "8388608"
+  KEPMUHELY_MAX_PIXELS: "40000000"
+  KEPMUHELY_MAX_STORAGE_BYTES: "536870912"
+  KEPMUHELY_POLL_SECONDS: "0.5"
+  KEPMUHELY_LOG_LEVEL: "info"
+  KEPMUHELY_PROCESSING_DELAY_MS: "1500"
+  KEPMUHELY_VERSION: "1.0.0"
+  KEPMUHELY_REVISION: "v1.0.0"
+
+---
+# Source: kepmuhely/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kepmuhely
+  labels:
+    app.kubernetes.io/name: kepmuhely
+    app.kubernetes.io/instance: kepmuhely
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/version: "1.0.0"
+    helm.sh/chart: kepmuhely-1.0.0
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+# Source: kepmuhely/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kepmuhely
+  labels:
+    app.kubernetes.io/name: kepmuhely
+    app.kubernetes.io/instance: kepmuhely
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/version: "1.0.0"
+    helm.sh/chart: kepmuhely-1.0.0
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: kepmuhely
+    app.kubernetes.io/instance: kepmuhely
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+      nodePort: 30080
+
+---
+# Source: kepmuhely/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kepmuhely
+  labels:
+    app.kubernetes.io/name: kepmuhely
+    app.kubernetes.io/instance: kepmuhely
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/version: "1.0.0"
+    helm.sh/chart: kepmuhely-1.0.0
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kepmuhely
+      app.kubernetes.io/instance: kepmuhely
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kepmuhely
+        app.kubernetes.io/instance: kepmuhely
+      annotations:
+        checksum/config: 64e5f7559c27444ddafb4ef7e6de8bcc18fd0191cac0fb00f5709a3ac9be73b4
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: "ghcr.io/fattila99/devops_alapok:v1.0.0"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: kepmuhely
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 15
+            failureThreshold: 3
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 50m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: kepmuhely
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi

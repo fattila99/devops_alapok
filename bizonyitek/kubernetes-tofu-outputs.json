@@ -1,0 +1,22 @@
+{
+  "base_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "http://127.0.0.1:28080"
+  },
+  "namespace": {
+    "sensitive": false,
+    "type": "string",
+    "value": "staging"
+  },
+  "release_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "kepmuhely"
+  },
+  "release_status": {
+    "sensitive": false,
+    "type": "string",
+    "value": "deployed"
+  }
+}

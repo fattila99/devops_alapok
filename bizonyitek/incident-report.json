@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-12-13T12:31:59+00:00",
+  "mode": "local",
+  "duration_seconds": 5.25,
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2
+  },
+  "scenarios": [
+    {
+      "name": "összeomlás és újraindítás",
+      "status": "pass",
+      "job_id": "6487c84b20c34636bf7ae15e6d5f2cd4",
+      "elapsed_seconds": 2.91,
+      "attempts": 2,
+      "timeline": [
+        {
+          "at": "2026-12-13T12:31:55+00:00",
+          "event": "feltoltes_202",
+          "job_id": "6487c84b20c34636bf7ae15e6d5f2cd4"
+        },
+        {
+          "at": "2026-12-13T12:31:55+00:00",
+          "event": "feldolgozas_kozben",
+          "attempts": 1
+        },
+        {
+          "at": "2026-12-13T12:31:55+00:00",
+          "event": "folyamat_sigkill"
+        },
+        {
+          "at": "2026-12-13T12:31:56+00:00",
+          "event": "ujrainditva"
+        },
+        {
+          "at": "2026-12-13T12:31:58+00:00",
+          "event": "ready",
+          "attempts": 2,
+          "elapsed_s": 2.91
+        }
+      ]
+    },
+    {
+      "name": "kézi újrapróbálás",
+      "status": "pass",
+      "job_id": "4f1bbc63237f425bba0c279145addfe3",
+      "reason": "injected_process_error",
+      "attempts": 2,
+      "timeline": [
+        {
+          "at": "2026-12-13T12:31:59+00:00",
+          "event": "failed",
+          "reason": "injected_process_error"
+        },
+        {
+          "at": "2026-12-13T12:31:59+00:00",
+          "event": "retry_202",
+          "state": "queued"
+        },
+        {
+          "at": "2026-12-13T12:31:59+00:00",
+          "event": "ready",
+          "attempts": 2
+        }
+      ]
+    }
+  ]
+}

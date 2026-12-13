@@ -1,0 +1,17 @@
+NAME                             READY   STATUS    RESTARTS   AGE   IP            NODE                      NOMINATED NODE   READINESS GATES
+pod/kepmuhely-7b4779b58c-hjpd5   1/1     Running   0          28s   10.244.0.19   kepmuhely-control-plane   <none>           <none>
+
+NAME                TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+service/kepmuhely   NodePort   10.96.209.64   <none>        80:30080/TCP   5m15s   app.kubernetes.io/instance=kepmuhely,app.kubernetes.io/name=kepmuhely
+
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES            SELECTOR
+deployment.apps/kepmuhely   1/1     1            1           5m15s   api          kepmuhely:local   app.kubernetes.io/instance=kepmuhely,app.kubernetes.io/name=kepmuhely
+
+NAME                                   DESIRED   CURRENT   READY   AGE     CONTAINERS   IMAGES            SELECTOR
+replicaset.apps/kepmuhely-6b8b688d64   0         0         0       5m15s   api          kepmuhely:local   app.kubernetes.io/instance=kepmuhely,app.kubernetes.io/name=kepmuhely,pod-template-hash=6b8b688d64
+replicaset.apps/kepmuhely-6c7f8fc5d    0         0         0       4m50s   api          kepmuhely:local   app.kubernetes.io/instance=kepmuhely,app.kubernetes.io/name=kepmuhely,pod-template-hash=6c7f8fc5d
+replicaset.apps/kepmuhely-7b4779b58c   1         1         1       3m52s   api          kepmuhely:local   app.kubernetes.io/instance=kepmuhely,app.kubernetes.io/name=kepmuhely,pod-template-hash=7b4779b58c
+replicaset.apps/kepmuhely-8597c7c74d   0         0         0       93s     api          kepmuhely:local   app.kubernetes.io/instance=kepmuhely,app.kubernetes.io/name=kepmuhely,pod-template-hash=8597c7c74d
+
+NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+persistentvolumeclaim/kepmuhely   Bound    pvc-58544511-c2c1-4c66-8b98-b7d322650adc   1Gi        RWO            standard       <unset>                 5m15s   Filesystem
